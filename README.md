@@ -31,6 +31,13 @@ Create a simple http server
 python3 -m http.server 8080
 ```
 
+Then open http://localhost:8080 in a web browser.
+
+## Algorithms
+
+- A* (`src/astarpath.ts`)
+- Dijkstra (`src/djisktrapath.ts`)
+
 ## To-do
 
 - [x] Move start/goal points by mouse dragging
