@@ -1,7 +1,7 @@
 import Tile from "./tile.js";
 import Event from "./event.js";
 import { AStarPath } from "./astarpath.js";
-import { DjikstraPath } from "./djisktrapath.js";
+import { DijkstraPath } from "./dijkstrapath.js";
 
 enum State {
   INITIAL_STATE, FIND_PATH_STATE
@@ -9,7 +9,7 @@ enum State {
 
 enum PathAlgorithm {
   A_STAR,
-  DJIKSTRA
+  DIJKSTRA
 }
 
 export default class Model {
@@ -85,13 +85,6 @@ export default class Model {
         break;
       }
 
-      case "mouseup": {
-        this.isWallPaintMode = false;
-        this.startTileDragMode = false;
-        this.goalTileDragMode = false;
-        break;
-      }
-
       case "mouseover": {
         if (this.isWallPaintMode && !tile.isStart && !tile.isGoal) {
           if (this.state === State.FIND_PATH_STATE){
@@ -110,6 +103,12 @@ export default class Model {
     }
   }
 
+  handleMouseReleased() {
+    this.isWallPaintMode = false;
+    this.startTileDragMode = false;
+    this.goalTileDragMode = false;
+  }
+
   async handleFindPathButtonClickedEvent() {
     this.state = State.FIND_PATH_STATE;
     
@@ -119,8 +118,8 @@ export default class Model {
       case PathAlgorithm.A_STAR:
         path = AStarPath.findPath(this.startTile!, this.goalTile!, this);
         break;
-      case PathAlgorithm.DJIKSTRA:
-        path = DjikstraPath.findPath(this.startTile!, this.goalTile!, this);
+      case PathAlgorithm.DIJKSTRA:
+        path = DijkstraPath.findPath(this.startTile!, this.goalTile!, this);
         break;
     }
 
@@ -136,8 +135,8 @@ export default class Model {
       case 'a-star':
         this.pathAlgorithm = PathAlgorithm.A_STAR;
         break;
-      case 'djikstra':
-        this.pathAlgorithm = PathAlgorithm.DJIKSTRA;
+      case 'dijkstra':
+        this.pathAlgorithm = PathAlgorithm.DIJKSTRA;
         break;
     }
   }

@@ -18,9 +18,11 @@ export default class View {
   pathInfoDiv: Element | null;
 
   animations: Tile[] = [];
-  finalPath: Tile[] = [];
+  // null until a search has finished. Empty if there is no way to the goal.
+  finalPath: Tile[] | null = null;
 
   tileMouseEvent: Event = new Event();
+  mouseReleased: Event = new Event();
   findPathBtnClicked: Event = new Event();
   resetWallsBtnClicked: Event = new Event();
   algorithmSelectorChanged: Event = new Event();
@@ -62,6 +64,11 @@ export default class View {
       this.diagonalsCheckboxToggled.trigger(this.diagonalsCheckbox!.checked);
     })
 
+    // On the window, as the button can also be let go outside the grid.
+    window.addEventListener("mouseup", () => {
+      this.mouseReleased.trigger(null);
+    });
+
     this.svg?.addEventListener("mousemove", (e) => {
       // Move logic out of View
       if(model.startTileDragMode){
@@ -88,11 +95,9 @@ export default class View {
       const elem: Element = document.getElementById(tile!.name)!;
       elem.classList.add("current");
       this.pathInfoDiv!.innerHTML = "<p>Finding path....</p>";
-    } else if (this.finalPath.length > 0) {
-        this.drawFinalPath();
+    } else if (this.finalPath !== null) {
         this.displayPathInfo();
-    } else {
-
+        this.drawFinalPath();
     }
   }
 
@@ -137,10 +142,6 @@ export default class View {
 
     elem.addEventListener("mousedown", () => {
       this.tileMouseEvent.trigger({ eventType: "mousedown", tile });
-    });
-
-    elem.addEventListener("mouseup", () => {
-      this.tileMouseEvent.trigger({ eventType: "mouseup", tile });
     });
 
     elem.addEventListener("mouseover", () => {
@@ -197,13 +198,15 @@ export default class View {
   }
 
   drawFinalPath(){
-      if (this.finalPath === undefined || this.finalPath.length === 0) return;
+    const path = this.finalPath;
+    this.finalPath = null;
+    if (path === null || path.length === 0) return;
     this.pathElement = document.createElementNS(this.xmlns, "path");
     this.pathElement.classList.add("path-line");
     let d = "";
 
-    for (let i = 0; i < this.finalPath.length; i++) {
-      const tile = this.finalPath[i];
+    for (let i = 0; i < path.length; i++) {
+      const tile = path[i];
 
       // Moveto/Lineto
       d += i == 0 ? "M" : "L";
@@ -214,14 +217,12 @@ export default class View {
 
     this.pathElement.setAttribute("d", d);
     this.svg?.appendChild(this.pathElement);
-
-    this.finalPath = [];
   }
 
   displayPathInfo(){
-    let PathInfoStr = "";
-    PathInfoStr += `<p>Path found! Length: ${this.model.pathLength.toFixed(2)} units</p>`;
-    this.pathInfoDiv!.innerHTML = PathInfoStr;
+    this.pathInfoDiv!.innerHTML = this.finalPath!.length > 0
+      ? `<p>Path found! Length: ${this.model.pathLength.toFixed(2)} units</p>`
+      : "<p>No path: walls block every way to the goal.</p>";
   }
 
   resetPathVisuals() {
@@ -236,7 +237,7 @@ export default class View {
       .forEach((e) => e.classList.remove("fringe"));
 
       this.animations = [];
-      this.finalPath = [];
+      this.finalPath = null;
 
       this.pathInfoDiv!.innerHTML = "<p>Begin by dragging the start (green), and goal (red) tiles, selecting walls with the mouse and hitting \"find path\".</p>";
   }

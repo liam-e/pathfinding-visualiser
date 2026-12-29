@@ -16,6 +16,10 @@ export default class Controller {
             this.model.handleTileMouseEvent(o.eventType, o.tile)
         });
 
+        this.view.mouseReleased.addListener(() => {
+            this.model.handleMouseReleased();
+        });
+
         this.view.findPathBtnClicked.addListener(() => {
             this.model.handleFindPathButtonClickedEvent();
         });
@@ -64,4 +68,4 @@ export default class Controller {
     run() {
         this.view.render();
     }
-}
+}

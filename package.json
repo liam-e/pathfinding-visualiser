@@ -1,8 +1,12 @@
 {
-  "dependencies": {
-    "@types/es6-promise": "^3.3.0"
+  "name": "pathfinding-visualiser",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc",
+    "start": "tsc && python3 -m http.server 8080"
   },
   "devDependencies": {
-    "@types/node": "^18.15.11"
+    "typescript": "^5.9.0"
   }
 }

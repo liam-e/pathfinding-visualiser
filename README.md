@@ -1,51 +1,53 @@
 # Pathfinding visualiser
 
-An interactive pathfinding algorithm visualiser using vanilla JavaScript/TypeScript.
+Draw walls on a grid, drag the start and goal, and watch A\* or Dijkstra's algorithm look for the shortest path. It is
+written in TypeScript and SVG, with no frameworks or libraries.
 
-This web app demonstrates and compares different pathfinding algorithms visually, with full interactivity. I chose to make this a web app using JavaScript, as it can run in a web browser and manipulate objects in the app without having to reload the page. However, I wanted to see if I could implement dynamic functionality without the use of external libraries such as React. I decided this firstly for my own learning and secondly because I felt it would have added unneeded complexity for a project of this size. However, I did decide to incorporate TypeScript into the project for its powerful type safety.
+![A* searches around two walls, then draws the shortest path from the start to the goal](demo.gif)
 
-The project adheres to the Model-View-Controller and Publish-Subscribe patterns. MVC allows for a nice separation of concerns, resulting in cleaner code. Additionally, the Publish-Subscribe pattern lets objects receive messages to allow them to respond in real-time while keeping things loosely coupled.
+Both algorithms find a path of the same length, but A\* looks in fewer places, because it also estimates the distance
+left to the goal. On the empty starting grid without diagonals, A\* searches about 50 tiles and Dijkstra almost 280.
 
-The pathfinding squares are drawn simply using an SVG object, where the squares can be drawn as rectangles. The app uses incremental rendering, where the find-path animation plays before the full path has been found.
+## Try it
 
-## Installation
-
-Make sure [TypeScript](https://www.typescriptlang.org/download) is installed.
-
-Clone the project
+You need Node.js and Python 3.
 
 ```sh
 git clone https://github.com/liam-e/pathfinding-visualiser.git
-cd pathfinding-visualiser/
+cd pathfinding-visualiser
+npm install
+npm start
 ```
 
-Run the TypeScript compiler
+Then open http://localhost:8080.
 
-```sh
-npx tsc
-```
+- **Draw walls** by holding the mouse button down on the grid.
+- **Move the start (green) or goal (red)** by dragging it.
+- **Diagonals** lets the path cut corners. A diagonal step counts as √2 units.
 
-Create a simple http server
+## How it works
 
-```
-python3 -m http.server 8080
-```
+The code follows the Model-View-Controller pattern, joined by a small publish-subscribe class (`src/event.ts`):
 
-Then open http://localhost:8080 in a web browser.
+| File | What it does |
+| --- | --- |
+| `src/model.ts`, `src/tile.ts` | The grid, the walls, the settings, and what a click or drag does |
+| `src/view.ts` | Draws the SVG, animates the search and reports mouse events |
+| `src/controller.ts` | Connects the events of one to the other |
+| `src/astarpath.ts`, `src/dijkstrapath.ts` | The algorithms, which share `src/path.ts` |
 
-## Algorithms
+The whole search runs at once. Each step is put in a queue, and the view plays the queue back at 40 tiles a second.
 
-- A* (`src/astarpath.ts`)
-- Dijkstra (`src/djisktrapath.ts`)
+The separation isn't complete: the view reads the model directly, and decides itself where the start and goal may be
+dragged.
 
-## To-do
+## Ideas
 
-- [x] Move start/goal points by mouse dragging
-- [ ] Change grid size based on window size
-- [ ] Handle "no path exists" case
-- [x] Path length info
-- [ ] Computation time info
-- [x] No diagonals mode
-- [ ] Add more pathfinding algorithms
-- [ ] Selector to adjust animation speed
-- [ ] Random maze generator
+- Change the grid size
+- Show the computation time
+- Adjust the animation speed
+- Add more algorithms, and a maze generator
+
+## Licence
+
+[MIT](LICENSE)

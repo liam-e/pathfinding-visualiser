@@ -2,7 +2,7 @@ import Path from "./path.js";
 import Tile from "./tile.js";
 import Model from "./model.js";
 
-export class DjikstraPath extends Path {
+export class DijkstraPath extends Path {
   static async findPath(
     start: Tile,
     goal: Tile,
@@ -31,7 +31,7 @@ export class DjikstraPath extends Path {
       this.currentTileEvent.trigger(current);
 
       if (current === goal) {
-        path = DjikstraPath.reconstructPath(currentNode, model);
+        path = DijkstraPath.reconstructPath(currentNode, model);
         return path;
       }
       visited.add(current);
