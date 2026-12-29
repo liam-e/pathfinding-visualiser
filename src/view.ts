@@ -27,8 +27,6 @@ export default class View {
   resetWallsBtnClicked: Event = new Event();
   algorithmSelectorChanged: Event = new Event();
   diagonalsCheckboxToggled: Event = new Event();
-  startTileDragged: Event = new Event();
-  goalTileDragged: Event = new Event();
 
   constructor(model: Model) {
     this.model = model;
@@ -68,25 +66,6 @@ export default class View {
     window.addEventListener("mouseup", () => {
       this.mouseReleased.trigger(null);
     });
-
-    this.svg?.addEventListener("mousemove", (e) => {
-      // Move logic out of View
-      if(model.startTileDragMode){
-        const tile = this.getTileAtPixelCoord(e.offsetX, e.offsetY, this.svg?.clientWidth!);
-        if (tile !== null && !tile.isWall && !tile.isGoal){
-          this.startTileDragged.trigger({e, tile});
-          this.changeStart(tile);
-          this.resetPathVisuals();
-        }
-      } else if (model.goalTileDragMode){
-        const tile = this.getTileAtPixelCoord(e.offsetX, e.offsetY, this.svg?.clientWidth!);
-        if (tile !== null && !tile.isWall && !tile.isStart){
-          this.goalTileDragged.trigger({e, tile});
-          this.changeGoal(tile);
-          this.resetPathVisuals();
-        }
-      }
-    })
   }
 
   playAlgorithmAnimation() {
@@ -159,12 +138,12 @@ export default class View {
     document.getElementById(tile.name)?.classList.remove("wall");
   }
 
-  changeStart(tile: Tile){
+  handleStartMoved(tile: Tile) {
     document.getElementsByClassName("start")[0]?.classList.remove("start");
     document.getElementById(tile.name)?.classList.add("start");
   }
 
-  changeGoal(tile: Tile){
+  handleGoalMoved(tile: Tile) {
     document.getElementsByClassName("goal")[0]?.classList.remove("goal");
     document.getElementById(tile.name)?.classList.add("goal");
   }
@@ -240,12 +219,5 @@ export default class View {
       this.finalPath = null;
 
       this.pathInfoDiv!.innerHTML = "<p>Begin by dragging the start (green), and goal (red) tiles, selecting walls with the mouse and hitting \"find path\".</p>";
-  }
-
-  getTileAtPixelCoord(xCoord: number, yCoord: number, size: number): Tile | null {
-    const x = Math.floor(xCoord/ (size / this.model.gridSize));
-    const y = Math.floor(yCoord/ (size / this.model.gridSize));
-    if (x < 0 || y < 0 || x >= this.model.gridSize || y >= this.model.gridSize) return null;
-    return this.model.grid[y][x];
   }
 }

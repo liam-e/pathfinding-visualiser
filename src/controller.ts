@@ -36,14 +36,14 @@ export default class Controller {
             this.model.handleDiagonalsCheckboxToggledEvent(includesDiagonals);
         })
 
-        this.view.startTileDragged.addListener((o: { e: MouseEvent; tile: Tile }) => {
-            this.model.handleDragStartTile(o.e, o.tile);
-        })
+        this.model.startMovedEvent.addListener((tile: Tile) => {
+            this.view.handleStartMoved(tile);
+        });
 
-        this.view.goalTileDragged.addListener((o: { e: MouseEvent; tile: Tile }) => {
-            this.model.handleDragGoalTile(o.e, o.tile);
-        })
-    
+        this.model.goalMovedEvent.addListener((tile: Tile) => {
+            this.view.handleGoalMoved(tile);
+        });
+
         this.model.toggleWallEvent.addListener((tile: Tile) => {
           this.view.handleToggleWall(tile)
         });

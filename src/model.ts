@@ -21,6 +21,8 @@ export default class Model {
   isWallPaintMode: boolean = false;
 
   toggleWallEvent: Event = new Event();
+  startMovedEvent: Event = new Event();
+  goalMovedEvent: Event = new Event();
   drawFinalPathEvent: Event = new Event();
   endPathStateEvent: Event = new Event();
 
@@ -86,11 +88,12 @@ export default class Model {
       }
 
       case "mouseover": {
-        if (this.isWallPaintMode && !tile.isStart && !tile.isGoal) {
-          if (this.state === State.FIND_PATH_STATE){
-            this.state = State.INITIAL_STATE;
-            this.endPathStateEvent.trigger(null);
-          }
+        if (this.startTileDragMode) {
+          this.moveStart(tile);
+        } else if (this.goalTileDragMode) {
+          this.moveGoal(tile);
+        } else if (this.isWallPaintMode && !tile.isStart && !tile.isGoal) {
+          this.endPathState();
           tile.isWall = true;
           this.toggleWallEvent.trigger(tile);
         }
@@ -101,6 +104,28 @@ export default class Model {
         throw new Error(eventType + "Event type not implemented.");
       }
     }
+  }
+
+  // The start and goal can go anywhere but on a wall or on each other.
+  moveStart(tile: Tile) {
+    if (tile.isWall || tile.isGoal || tile.isStart) return;
+    this.setStartTile(tile);
+    this.endPathState();
+    this.startMovedEvent.trigger(tile);
+  }
+
+  moveGoal(tile: Tile) {
+    if (tile.isWall || tile.isStart || tile.isGoal) return;
+    this.setGoalTile(tile);
+    this.endPathState();
+    this.goalMovedEvent.trigger(tile);
+  }
+
+  // The path that is shown no longer fits the grid.
+  endPathState() {
+    if (this.state !== State.FIND_PATH_STATE) return;
+    this.state = State.INITIAL_STATE;
+    this.endPathStateEvent.trigger(null);
   }
 
   handleMouseReleased() {
@@ -171,13 +196,5 @@ export default class Model {
     }
 
     return neighborsArr.filter((t) => t !== null && !t.isWall).sort((a, b) => 0.5 - Math.random());
-  }
-
-  handleDragStartTile(e: MouseEvent, tile: Tile){
-    this.setStartTile(tile);
-  }
-
-  handleDragGoalTile(e: MouseEvent, tile: Tile){
-    this.setGoalTile(tile);
   }
 }

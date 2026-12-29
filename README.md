@@ -38,8 +38,8 @@ The code follows the Model-View-Controller pattern, joined by a small publish-su
 
 The whole search runs at once. Each step is put in a queue, and the view plays the queue back at 40 tiles a second.
 
-The separation isn't complete: the view reads the model directly, and decides itself where the start and goal may be
-dragged.
+The model decides what a click or drag does, and announces the result. The view reads the grid and the path's length from
+the model, but never changes it.
 
 ## Ideas
 
